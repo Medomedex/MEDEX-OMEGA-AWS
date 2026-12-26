@@ -64,3 +64,13 @@ The reference user, session and quota store is process-local JSON in `/tmp`. It 
 - Live guest AI response was verified.
 - December Cost Explorer usage was estimated at USD 0.
 - No AWS account identifier or private credential was added to public source.
+
+## Phase 11.1 public Git publication evidence
+
+- Publication approved by the repository owner.
+- MIT License verified.
+- Public workspace secret scan passed.
+- Public source committed as `07f49fb555c7046029b4aada70beb680c86beebe`.
+- Source pushed to the `main` branch of `Medomedex/MEDEX-OMEGA-AWS`.
+- GitHub public repository metadata confirmed `isEmpty: false` and default branch `main`.
+- A clean clone was tested: 78 tests passed, TypeScript and production build passed, npm audit found 0 vulnerabilities.
