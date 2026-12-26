@@ -14,7 +14,7 @@ GitHub visibility: PUBLIC
 
 GitHub repository state: confirmed empty
 
-No push, commit, source publication or release was executed.
+Published source commit: `e617fb9a97fa59e05c415c5b41334441d5684cee`.
 
 ## License approval
 
@@ -122,7 +122,7 @@ Repository:
 - Visibility: PUBLIC
 - State: EMPTY
 
-No commit or push was executed.
+No competition submission was executed. The source publication push was executed after owner approval.
 
 ## Secret and history scan
 

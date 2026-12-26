@@ -5,7 +5,7 @@
 - Repository: https://github.com/Medomedex/MEDEX-OMEGA-AWS
 - Visibility: PUBLIC
 - Branch: main
-- Commit: `07f49fb555c7046029b4aada70beb680c86beebe`
+- Commit: `e617fb9a97fa59e05c415c5b41334441d5684cee`
 - Publication state: pushed successfully
 - Competition submission: not performed
 
@@ -51,7 +51,7 @@ Clean clone validation:
 
 Clean clone commit:
 
-`07f49fb555c7046029b4aada70beb680c86beebe`
+`e617fb9a97fa59e05c415c5b41334441d5684cee`
 
 ## Public repository
 
