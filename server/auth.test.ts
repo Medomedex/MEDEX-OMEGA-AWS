@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -66,5 +66,32 @@ describe('MEDEX OMEGA authentication', () => {
     const session = store.createSession(user)
     store.logout(session.id)
     expect(() => store.getSession(session.id)).toThrow(SessionExpiredError)
+  })
+
+  it('deletes an account only after password confirmation and revokes its sessions', () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'medex-auth-'))
+    directories.push(directory)
+    const store = new AuthStore(directory, 'test-secret')
+    const user = store.register('Ada Engineer', 'ada@example.com', 'Secure1234!')
+    const session = store.createSession(user)
+
+    expect(() => store.deleteAccount(user.id, user.email, 'WrongPass123!')).toThrow('Email or password is incorrect')
+    expect(store.getSession(session.id).user.id).toBe(user.id)
+
+    store.deleteAccount(user.id, user.email, 'Secure1234!')
+    expect(() => store.getSession(session.id)).toThrow(SessionExpiredError)
+    expect(() => store.login(user.email, 'Secure1234!')).toThrow('Email or password is incorrect')
+  })
+
+  it('removes temporary guest identity data on logout', () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'medex-auth-'))
+    directories.push(directory)
+    const store = new AuthStore(directory, 'test-secret')
+    const session = store.createGuestSession()
+
+    store.logout(session.id)
+
+    expect(() => store.getSession(session.id)).toThrow(SessionExpiredError)
+    expect(JSON.parse(readFileSync(path.join(directory, 'users.json'), 'utf8'))).toEqual({})
   })
 })

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>MEDEX OMEGA Privacy Policy</title>
+  <style>
+    :root{color-scheme:dark;font-family:Arial,sans-serif;background:#040b15;color:#e6faff}
+    body{max-width:850px;margin:0 auto;padding:32px 20px;line-height:1.65}
+    a{color:#79c7ff}h1,h2{color:#00c8ff}small{color:#8da3bd}
+    .notice{border:1px solid #d4af37;border-radius:8px;padding:14px;color:#f0d978}
+    section{margin:28px 0}
+  </style>
+</head>
+<body>
+  <p><a href="/">MEDEX OMEGA workspace</a></p>
+  <h1>Privacy Policy</h1>
+  <small>MEDEX OMEGA — engineering, mathematics, technology and productivity software</small>
+  <p class="notice">This policy describes the current preview/local implementation. It is not a final store privacy notice: the managed AWS preview is described below when enabled, and the publisher must add a monitored privacy contact before public app-store release.</p>
+  <section>
+    <h2>Information handled</h2>
+    <p>In local mode, if you create an account, the server accepts your display name and email address and stores a salted PBKDF2 password verifier. It does not store the submitted password in plaintext. Session identifiers are held in an HttpOnly, SameSite cookie. Usage accounting stores request counts by UTC day. The local authentication and quota files are process-local and may be lost when the service restarts or scales; they are not durable account storage.</p>
+    <p>Guest access creates a temporary guest identity. Signing out removes its current local session and guest record.</p>
+  </section>
+  <section>
+    <h2>AI and engineering content</h2>
+    <p>Offline mode uses deterministic local rules and calculations and does not contact an AI provider. If you explicitly select online mode and submit a request, the prompt and the limited conversation context needed for that request are sent from the server to Amazon Bedrock in the configured AWS Region. The application may include relevant deterministic calculation results with the request. Do not submit passwords, credentials, confidential designs, or personal/sensitive information.</p>
+    <p>AI replies are not certified engineering advice. Independently verify calculations and have safety-critical decisions reviewed by a qualified professional. MEDEX OMEGA is not a medical assistant.</p>
+  </section>
+  <section>
+    <h2>Purpose, sharing and retention</h2>
+    <p>Account information is used to provide sign-in, session handling, account deletion and limited AI usage controls. Online prompts are processed by Amazon Bedrock to generate a response. The application does not implement advertising or third-party analytics. AWS infrastructure may produce operational logs according to the account's AWS configuration and retention settings; this preview does not provide a verified, user-specific log deletion guarantee.</p>
+    <p>Local account and usage files have no configured durable retention or backup schedule. Account deletion removes the local user record and its sessions in the current server instance. It cannot guarantee removal of infrastructure logs or records outside this application.</p>
+  </section>
+  <section>
+    <h2>Your choices and contact</h2>
+    <p>You can use offline engineering tools without signing in. You can sign out or request account deletion from the in-app profile menu; see <a href="/account-deletion.html">Account deletion</a>. For privacy questions, use the publisher contact published on the applicable app-store listing. That contact must be configured by the publisher before store submission.</p>
+  </section>
+  <section>
+    <h2>Security and changes</h2>
+    <p>AWS credentials are server-side and are not intended to be included in the client. Online requests are limited by application controls, but the local mode uses process-local quotas and therefore cannot guarantee distributed or durable cost limits. Do not treat the preview as a production service. This notice must be updated after managed authentication, durable storage, logging retention and production support procedures are configured.</p>
+  </section>
+<section><h2>Managed AWS preview (when enabled)</h2><p>The managed preview uses Cognito in Stockholm for email confirmation and password authentication. DynamoDB stores short-lived hashed session proofs and account display information, pseudonymous UTC-day request and token reservations, and emergency controls. Session validity is one hour or less. Guest quotas use a shared bucket unless a trusted edge IP source is verified; raw client IP is not written by this implementation. Quota records are retained for roughly three days, and expiry cleanup is asynchronous. On successful deletion, Cognito deletes the identity and the application removes identifying session information; a short-lived hashed deletion marker and quota records remain for abuse prevention. Infrastructure logs are separate. Legacy versions still use their original local storage and are not covered by these controls. Before production or store release, the publisher must supply a monitored privacy contact and verify retention and deletion procedures.</p></section>
+</body>
+</html>

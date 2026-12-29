@@ -144,7 +144,31 @@ export class AuthStore {
   logout(sessionId: string | undefined) {
     if (!sessionId) return
     const sessions = this.sessions()
+    const session = sessions[sessionId]
     delete sessions[sessionId]
+    if (session?.kind === 'guest') {
+      for (const [id, candidate] of Object.entries(sessions)) {
+        if (candidate.userId === session.userId) delete sessions[id]
+      }
+      const users = this.users()
+      delete users[session.userId]
+      this.writeJson(this.dataPath, users)
+    }
+    this.writeJson(this.sessionPath, sessions)
+  }
+
+  deleteAccount(userId: string, email: string, password: string) {
+    const user = this.login(email, password)
+    if (user.kind !== 'user' || user.id !== userId) {
+      throw new AuthError('Account confirmation failed')
+    }
+    const users = this.users()
+    const sessions = this.sessions()
+    delete users[userId]
+    for (const [id, session] of Object.entries(sessions)) {
+      if (session.userId === userId) delete sessions[id]
+    }
+    this.writeJson(this.dataPath, users)
     this.writeJson(this.sessionPath, sessions)
   }
 

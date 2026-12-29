@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -69,6 +69,25 @@ describe('concurrency and persistent usage quotas', () => {
     quota.consume('first', new Date('2026-12-26T10:00:00Z'))
     quota.consume('second', new Date('2026-12-26T10:00:00Z'))
     quota.consume('first', new Date('2026-12-27T10:00:00Z'))
+  })
+
+  it('fails closed instead of resetting limits when the quota ledger is corrupted', () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'medex-quota-'))
+    directories.push(directory)
+    const ledger = path.join(directory, 'usage.json')
+    writeFileSync(ledger, '{malformed', 'utf8')
+    const quota = new PersistentUsageQuota(ledger, 1)
+    expect(() => quota.consume('authorized-user')).toThrow('Usage quota ledger is unreadable')
+    expect(() => quota.remaining('authorized-user')).toThrow('Usage quota ledger is unreadable')
+  })
+
+  it('fails closed when quota data has an invalid record shape', () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'medex-quota-'))
+    directories.push(directory)
+    const ledger = path.join(directory, 'usage.json')
+    writeFileSync(ledger, JSON.stringify({ '2026-12-26:user': { day: '2026-12-26', requests: -1 } }), 'utf8')
+    const quota = new PersistentUsageQuota(ledger, 1)
+    expect(() => quota.consume('user')).toThrow('invalid record')
   })
 })
 

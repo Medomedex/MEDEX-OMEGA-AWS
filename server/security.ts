@@ -59,27 +59,45 @@ export class PersistentUsageQuota {
     const day = now.toISOString().slice(0, 10)
     const store = this.readStore()
     const recordKey = `${day}:${key}`
-    const record = (store as Record<string, QuotaRecord>)[recordKey]
+    const record = store[recordKey]
     const requests = record?.requests ?? 0
     const limit = this.limits.get(key) ?? this.limits.get('default')!
     if (requests >= limit) throw new DailyQuotaError('Daily usage quota exceeded')
-    ;(store as Record<string, QuotaRecord>)[recordKey] = { day, requests: requests + 1 }
+    store[recordKey] = { day, requests: requests + 1 }
     this.writeStore(store)
   }
 
   remaining(key: string, now = new Date()) {
     const day = now.toISOString().slice(0, 10)
-    const store = this.readStore() as Record<string, QuotaRecord>
+    const store = this.readStore()
     const record = store[`${day}:${key}`]
     const requests = record?.requests ?? 0
     const limit = this.limits.get(key) ?? this.limits.get('default')!
     return Math.max(0, limit - requests)
   }
 
-  private readStore(): unknown {
+  private readStore(): Record<string, QuotaRecord> {
     if (!existsSync(this.filePath)) return {}
-    try { return JSON.parse(readFileSync(this.filePath, 'utf8')) }
-    catch { return {} }
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(readFileSync(this.filePath, 'utf8'))
+    } catch (error) {
+      throw new Error('Usage quota ledger is unreadable; refusing AI requests', { cause: error })
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Usage quota ledger has an invalid structure; refusing AI requests')
+    }
+    for (const record of Object.values(parsed)) {
+      if (!record || typeof record !== 'object' || Array.isArray(record)) {
+        throw new Error('Usage quota ledger contains an invalid record; refusing AI requests')
+      }
+      const value = record as Record<string, unknown>
+      if (typeof value.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.day) ||
+        typeof value.requests !== 'number' || !Number.isSafeInteger(value.requests) || value.requests < 0) {
+        throw new Error('Usage quota ledger contains an invalid record; refusing AI requests')
+      }
+    }
+    return parsed as Record<string, QuotaRecord>
   }
 
   private writeStore(store: unknown) {

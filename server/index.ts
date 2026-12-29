@@ -20,6 +20,8 @@ import {
   PersistentUsageQuota,
 } from './security'
 import { AuthError, AuthStore, SessionExpiredError } from './auth'
+import { managedMode } from './managedPolicy'
+import { managedRequest } from './awsManaged'
 
 const limiter = new RateLimiter(
   Number(process.env.MEDEX_AI_RATE_LIMIT ?? 20),
@@ -28,10 +30,6 @@ const limiter = new RateLimiter(
 const timeoutMs = Number(process.env.MEDEX_AI_TIMEOUT_MS ?? 15000)
 const provider = createBedrockProviderFromEnv()
 const concurrencyLimiter = new ConcurrencyLimiter(Number(process.env.MEDEX_AI_CONCURRENT_LIMIT ?? 2))
-const authSecret = process.env.MEDEX_AUTH_SECRET
-if (process.env.AMPLIFY_DEPLOYMENT_ID && !authSecret) {
-  throw new Error('MEDEX_AUTH_SECRET is required for deployed authentication')
-}
 const dailyQuota = new PersistentUsageQuota(
   process.env.MEDEX_AI_QUOTA_LEDGER ?? path.resolve(process.cwd(), '.medex-ai-usage.json'),
   Number(process.env.MEDEX_AI_DAILY_QUOTA ?? 10),
@@ -40,7 +38,7 @@ dailyQuota.setLimit('guest', 3)
 dailyQuota.setLimit('user', 10)
 const authStore = new AuthStore(
   process.env.MEDEX_AUTH_DATA_DIR ?? '/tmp/.medex-auth',
-  authSecret ?? 'ephemeral-local-development-secret',
+  process.env.MEDEX_AUTH_SECRET ?? 'local-development-only-secret-change-before-deploy',
 )
 
 const cookieName = 'medex_session'
@@ -74,6 +72,10 @@ function clearSessionCookie(response: ServerResponse) {
   response.setHeader('Set-Cookie', `${cookieName}=; HttpOnly; ${secure}SameSite=Strict; Path=/; Max-Age=0`)
 }
 
+function nextUtcReset(now = new Date()) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString()
+}
+
 const securityHeaders = {
   'Content-Security-Policy': "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'",
   'X-Content-Type-Options': 'nosniff',
@@ -101,6 +103,7 @@ async function readJson(request: IncomingMessage) {
 }
 
 export async function handleRequest(request: IncomingMessage, response: ServerResponse) {
+  if (managedMode() && await managedRequest(request, response, sendJson, readJson)) return
   if (request.url === '/api/health' && request.method === 'GET') {
     sendJson(response, 200, {
       status: 'ok',
@@ -178,14 +181,43 @@ export async function handleRequest(request: IncomingMessage, response: ServerRe
     return
   }
 
+  if (request.url === '/api/auth/delete' && request.method === 'POST') {
+    try {
+      const context = getAuthContext(request)
+      if (context.user.kind !== 'user') {
+        sendJson(response, 403, { error: 'Only registered accounts can be deleted here' })
+        return
+      }
+      const body = await readJson(request)
+      const email = typeof body.email === 'string' ? body.email : ''
+      const password = typeof body.password === 'string' ? body.password : ''
+      if (body.confirmation !== 'DELETE') {
+        sendJson(response, 400, { error: 'Type DELETE to confirm account removal' })
+        return
+      }
+      authStore.deleteAccount(context.user.id, email, password)
+      clearSessionCookie(response)
+      sendJson(response, 200, { ok: true })
+    } catch (error) {
+      if (error instanceof SessionExpiredError) sendJson(response, 401, { error: 'Sign in again before deleting your account' })
+      else if (error instanceof AuthError) sendJson(response, 403, { error: error.message })
+      else if (error instanceof InvalidRequestError) sendJson(response, 400, { error: error.message })
+      else {
+        console.error('Account deletion failed', error instanceof Error ? `${error.name}: ${error.message}` : 'UnknownError')
+        sendJson(response, 500, { error: 'Unable to delete account; contact support before retrying' })
+      }
+    }
+    return
+  }
+
   if (request.url === '/api/usage' && request.method === 'GET') {
     try {
       const context = getAuthContext(request)
       const limit = context.user.kind === 'guest' ? 3 : 10
       dailyQuota.setLimit(context.user.id, limit)
-      sendJson(response, 200, { authenticated: true, kind: context.user.kind, dailyLimit: limit, remaining: dailyQuota.remaining(context.user.id), period: 'UTC day' })
+      sendJson(response, 200, { authenticated: true, kind: context.user.kind, dailyLimit: limit, remaining: dailyQuota.remaining(context.user.id), period: 'UTC day', resetAt: nextUtcReset() })
     } catch {
-      sendJson(response, 200, { authenticated: false, kind: null, dailyLimit: 0, remaining: 0, period: 'UTC day' })
+      sendJson(response, 200, { authenticated: false, kind: null, dailyLimit: 0, remaining: 0, period: 'UTC day', resetAt: nextUtcReset() })
     }
     return
   }

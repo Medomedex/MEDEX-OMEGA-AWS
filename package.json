@@ -10,16 +10,23 @@
     "lint": "tsc -b --pretty false",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "test:watch": "vitest"
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "^5.0.172",
+    "@aws-sdk/client-bedrock-runtime": "3.1197.0",
+    "@aws-sdk/client-cognito-identity-provider": "3.1197.0",
+    "@aws-sdk/client-dynamodb": "3.1197.0",
     "@aws-sdk/credential-providers": "^3.1197.0",
+    "@aws-sdk/lib-dynamodb": "3.1197.0",
     "ai": "^7.1.20",
+    "aws-jwt-verify": "5.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",

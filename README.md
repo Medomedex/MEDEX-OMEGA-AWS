@@ -1,101 +1,105 @@
-# MEDEX OMEGA
+# MEDEX OMEGA AI Engineering Workspace
 
-MEDEX OMEGA is a professional engineering, mathematics, technology and productivity workspace with deterministic local tools and optional Amazon Bedrock inference.
+An engineering productivity workspace built with AWS Amplify
+and Amazon Bedrock.
 
-Live preview:
+## Live application
 
-https://preview-jtqv--medex-omega.amplify.app
+https://preview-jtqv--medex-omega.amplify.app/
+
+## Competition
+
+AWS Amplify Your Ideas
+
+Category: Workplace Efficiency
 
 ## Features
 
 - Engineering AI Assistant
-- Mathematical Engine
-- Scientific Engineering Calculator
+- Math Engine
+- Engineering Calculator
 - Unit Validator
-- Independent Result Verification
+- Result Verification
 - Technical Troubleshooting
-- Technical Report Generator
-- Project Management
+- Technical Reports
+- Project Workspace
 - Engineering Dashboard
-- AWS Amplify integration
-- Session registration, login, logout and guest access
-- Multilingual chat interface
+- AWS Runtime Status
+
+Dashboard statistics and example projects are illustrative
+demonstration data, not measured production results.
 
 ## Technology
 
-- React and TypeScript
-- Vite
+- React, TypeScript and Vite
 - Node.js API gateway
-- Amazon Bedrock GPT-OSS 20B
 - AWS Amplify Gen 3
+- Amazon Bedrock GPT-OSS 20B
+- Amazon DynamoDB
+- Amazon Cognito integration
 - Vitest and Testing Library
-- Capacitor-compatible web architecture
 
 ## Run locally
 
-```powershell
-npm.cmd install
-npm.cmd run dev
-```
+Requires a compatible Node.js and npm installation.
 
-Offline calculator and engineering tools do not require AWS credentials. For deployed Bedrock inference, configure server-only variables described below.
+    npm ci
+    npm run dev
+
+Offline engineering tools do not require AWS credentials.
 
 ## Validation
 
-```powershell
-npm.cmd test
-npm.cmd run lint
-npm.cmd run build
-npm.cmd audit
-```
+    npm test
+    npm run lint
+    npm run build
 
-The public release is tested with 78 automated tests.
+December 29, 2026:
+126 automated tests across nine test files passed.
 
-## AWS configuration
+Real DynamoDB integration tests and two controlled
+Amazon Bedrock inference tests completed successfully.
 
-The application uses Amplify Gen 3. Add only server-side environment variables:
+See RELEASE_VALIDATION.md for verified results
+and remaining limitations.
 
-```text
-MEDEX_AI_PROVIDER=bedrock
-MEDEX_AI_ENABLED=true
-MEDEX_AI_DAILY_QUOTA=10
-MEDEX_AI_CONCURRENT_LIMIT=2
-MEDEX_AI_TIMEOUT_MS=15000
-BEDROCK_REGION=eu-north-1
-BEDROCK_MODEL_ID=openai.gpt-oss-20b-1:0
-```
+## Managed architecture
 
-Do not add `MEDEX_AUTH_SECRET`, `MEDEX_AI_TEST_TOKEN`, AWS credentials or `NEXT_PUBLIC_*`/`VITE_*` copies of server secrets.
+The managed preview uses DynamoDB-backed sessions,
+atomic quota reservations and a central AI control record.
 
-The `MEDEX_AI_TEST_TOKEN` is for an authorized test process only. Normal application users use server-side sessions and guest sessions.
+Amazon Cognito provides managed account integration.
 
-## Persistent account and quota limitation
+Cloud deployment requires independently provisioned AWS
+resources and server-side configuration.
 
-The current reference implementation stores users, sessions and quotas in process-local JSON files. This preserves behavior for preview testing but is not durable across instance replacement or scale-out.
+Never commit credentials, session tokens or private
+configuration.
 
-Production use requires Cognito or another managed identity provider plus a managed database or cache for users, sessions and quotas.
+## AI safeguards
 
-## Security
+- Guest daily quota: 3 requests
+- Guest quota may be shared
+- Registered account daily quota: 10 requests
+- Global daily quota: 100 requests
+- Maximum concurrent reservations: 2
+- Conservative input budget: 4096 tokens
+- Maximum output: 512 tokens
+- Central emergency inference control
+- Offline deterministic engineering tools
 
-- Server-side Bedrock credentials
-- HttpOnly session cookies
-- Secure cookies in deployed environments
-- PBKDF2 password hashing
-- Daily quota and concurrency limits
-- 15-second provider timeout
-- 512 maximum provider output tokens
-- 16 KiB request body limit
-- 2,000-character prompt limit
-- Emergency live-AI disable switch
-- Offline fallback
-- No AI-generated code execution
+Application safeguards are not a guaranteed financial cap.
+
+AI engineering explanations require independent review.
+
+## AWS Skill evidence
+
+See AWS_SKILL_EVIDENCE.md for development history
+and Amplify skill usage evidence.
+
+Historical reports describe earlier development versions.
+RELEASE_VALIDATION.md documents the latest verified release.
 
 ## License
 
-MIT License. Copyright (c) 2026 Medomedex.
-
-## AWS and Android limitations
-
-The AWS preview deployment was live during development. This repository does not include AWS credentials, private account identifiers, signing keys or Android signing keystores.
-
-An Android workspace is not included in this public repository. Production Android use requires a separate signed app build and Play Console configuration.
+MIT License.

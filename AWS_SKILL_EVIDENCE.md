@@ -1,3 +1,70 @@
+# AWS Skill and Release Evidence
+
+## Current release - December 29, 2026
+
+- AWS Amplify deployment: nkydp53dka
+- Region: eu-north-1
+- Amazon Bedrock: GPT-OSS 20B
+- Managed security: enabled
+- DynamoDB-backed sessions and quota reservations
+- Amazon Cognito integration
+- 126 automated tests passed across nine test files
+- TypeScript validation passed
+- Production build passed
+- Public guest authentication verified
+- Cross-origin protection verified
+- Offline quota preservation verified
+
+## Controlled live inference evidence
+
+Test 1:
+- Input tokens: 243
+- Output tokens: 140
+- Total tokens: 383
+- Fallback: false
+
+Test 2:
+- Input tokens: 245
+- Output tokens: 109
+- Total tokens: 354
+- Fallback: false
+
+Combined measured usage: 737 tokens.
+
+Both tests preceded the final UI-only deployment.
+The final deployment returned bedrock-ready health.
+
+## Runtime safeguards
+
+- Guest daily quota: 3 requests, potentially shared
+- Registered account daily quota: 10 requests
+- Global daily quota: 100 requests
+- Concurrent reservations: 2
+- Output budget: 512 tokens
+- Central emergency AI control
+- Model-restricted IAM permissions
+
+These are application safeguards, not a financial cap.
+
+## Current limitations
+
+Registered account workflows require further verification.
+Full global quota exhaustion was not tested live.
+Current AWS billing requires separate verification.
+This document is not an independent security audit.
+
+## Historical development evidence
+
+The original records below describe earlier releases.
+Their test counts, storage architecture, Git publication
+status and cost observations must not be interpreted
+as the current release status.
+
+Skill usage statements are retained as development
+records, not independent proof of tool execution.
+
+---
+
 # AWS Skill Evidence
 
 ## Installed skill usage
